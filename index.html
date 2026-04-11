@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https:; frame-src https:;">
+    <meta name="referrer" content="no-referrer">
     <title>Games</title> <!-- change this to the title of the tab you want -->
     <link rel="icon" href="favicon.ico" type="image/x-icon">
     <style>
@@ -75,10 +77,23 @@
     </style>
     <script>
         function openFullscreen(url) {
+            try {
+                const parsed = new URL(url);
+                if (parsed.protocol !== 'https:') {
+                    console.error('Blocked non-HTTPS URL:', url);
+                    return;
+                }
+            } catch (e) {
+                console.error('Invalid URL:', url);
+                return;
+            }
+
             const iframe = document.createElement('iframe');
             iframe.src = url;
             iframe.className = 'fullscreen';
             iframe.setAttribute('allowfullscreen', '');
+            iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-forms');
+            iframe.setAttribute('referrerpolicy', 'no-referrer');
             document.body.appendChild(iframe);
 
             iframe.onclick = () => {
